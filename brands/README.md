@@ -1,9 +1,8 @@
 # Brands
 
-Each folder here is one build of the app: the app's own (`rowspam`) and, on the `main-wl` branch,
-the white-label demo (`white-label`). Signed clients get their own private repository with their
-brand folder (see "Adding a client"); client brands never go in this repository. A build uses
-exactly one brand:
+Each folder here is one build of the app. This repository ships one, `rowspam` (the app at
+https://rsplanner.xyz). White-label and client brands live in a separate private repository that
+merges `main` from here; they never go in this repository. A build uses exactly one brand:
 
 ```bash
 npm run build                      # the "default" in brands/index.json
@@ -12,10 +11,10 @@ BRAND=acme-clinic npm run dev
 BRAND=acme-clinic npm run e2e      # the e2e tests run against any brand
 ```
 
-`index.json` names the default brand: `rowspam` on `main`, `white-label` on `main-wl`. That one
-line and the brand folders are the only things that differ between the two branches, so merging
-`main` into `main-wl` stays conflict-free. Never put brand-specific text, colours or files anywhere
-else in the code; add a field to the brand schema instead (`src/lib/brandSchema.ts`).
+`index.json` names the default brand (`rowspam` here). Other repositories change that one line and
+add their brand folders, so merging `main` into them stays conflict-free. Never put
+brand-specific text, colours or files anywhere else in the code; add a field to the brand schema
+instead (`src/lib/brandSchema.ts`).
 
 ## A brand folder
 
@@ -97,39 +96,14 @@ sheet, third-party data used with credit in the app's own non-commercial build o
 screen credits the list (title, author, url) when it has entries. `npm test` checks every
 `brand.json` and `pkReference.json` here.
 
-## Adding a client
+## Adding a brand
 
-Each signed client gets their own private repository, a copy of `main-wl` that keeps pulling
-updates from it. Client names, logos and reference values stay out of this public repository.
-
-1. Create an empty private repository for the client (for example `rs-planner-acme-clinic`) and
-   push `main-wl` to it as its `main`:
-
-   ```bash
-   git clone https://github.com/Nemo0312/rs-planner.git rs-planner-acme-clinic
-   cd rs-planner-acme-clinic
-   git checkout main-wl && git branch -M main
-   git remote rename origin upstream
-   git remote add origin <the client repository's URL>
-   git push -u origin main
-   ```
-
-2. Copy `brands/white-label/` to `brands/<client-id>/` and set `"default": "<client-id>"` in
-   `brands/index.json`.
-3. Fill in `brand.json`, replace `public/favicon.svg` and regenerate the icons.
-4. Add `pkReference.json` if the client supplied reference values.
-5. `npm run dev` and look at the lock screen, header, About, and a level estimate, in light and
-   dark mode and at 390 px wide. `npm run e2e` runs the whole suite against the client's brand.
-6. Replace `LICENSE.md` and the `license` text in `brand.json` with the terms of the contract.
-7. `npm run build` gives the client's `dist/`.
-
-To bring in updates, merge `main-wl` (never `main` directly) into the client repository:
-
-```bash
-git fetch upstream
-git merge upstream/main-wl
-```
-
-Only the client's own changes (their brand folder, `brands/index.json`, the license) differ from
-`main-wl`, so these merges stay conflict-free. Anything a client needs that isn't brand data
-belongs in the brand schema on `main` first, then flows down.
+1. Copy `brands/rowspam/` to `brands/<id>/` (or set `"default": "<id>"` in `brands/index.json` to
+   make it the default build).
+2. Fill in `brand.json` with a new, unique `storageId`, replace `public/favicon.svg` and
+   regenerate the icons.
+3. Remove `pkReference.json`, or replace it with values you are allowed to ship: the `rowspam`
+   list is a third-party snapshot used here with credit, not for other builds.
+4. `BRAND=<id> npm run dev` and look at the lock screen, header, About, and a level estimate, in
+   light and dark mode and at 390 px wide. `BRAND=<id> npm run e2e` runs the whole suite against it.
+5. `BRAND=<id> npm run build` gives that brand's `dist/`.

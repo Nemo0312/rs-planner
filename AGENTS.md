@@ -10,24 +10,17 @@ compounds/medications/supplements, body check-ins, progress photos, labs, sleep 
 It replaces two older projects: the React Native "PinPal" injection tracker (archived on the
 `legacy/react-native` branch, tag `rn-legacy`) and a Markdown training-log site.
 
-## Branches
-
-Two long-lived branches:
+## Branches and builds
 
 - **`main`**: the app itself (deployed to https://rsplanner.xyz). Feature work branches off
-  `main` and merges back through a PR.
-- **`main-wl`**: the white-label build, a demo-like version of the app that can be marketed and
-  sold to businesses. It must stay up to date with `main`: merge `main` into `main-wl` after
-  every merge to `main` (never the other way round). Only white-label-specific changes are made
-  directly on `main-wl` (via PRs targeting it). Keep those small and isolated so merges from
-  `main` stay conflict-free: ideally only `brands/index.json` (the default brand) and the brand
-  folders differ. It is not deployed by the Pages workflow; CI runs on it.
-- **Client repositories**: each signed client gets a private repository copied from `main-wl`,
-  with their own brand folder, that merges `main-wl` to stay current. Changes flow one way:
-  `main` to `main-wl` to client repositories. Client brands never go in this repository.
+  `main` and merges back through a PR. This repository stays open source, offline and free: no
+  server, no accounts.
+- **Other builds:** white-label and client builds are made in a separate private repository that
+  merges `main` one way (from here to there, never back). Business code and client brands never
+  come into this repository.
 
 Anything that should differ per build goes through the brand system (`brands/`, see
-[`brands/README.md`](brands/README.md)), never an `if` on the branch or a hard-coded name.
+[`brands/README.md`](brands/README.md)), never an `if` on the build or a hard-coded name.
 
 ## Non-negotiable rules
 
