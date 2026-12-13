@@ -10,6 +10,18 @@ compounds/medications/supplements, body check-ins, progress photos, labs, sleep 
 It replaces two older projects: the React Native "PinPal" injection tracker (archived on the
 `legacy/react-native` branch, tag `rn-legacy`) and a Markdown training-log site.
 
+## Branches and builds
+
+- **`main`**: the app itself (deployed to https://rsplanner.xyz). Feature work branches off
+  `main` and merges back through a PR. This repository stays open source, offline and free: no
+  server, no accounts.
+- **Other builds:** white-label and client builds are made in a separate private repository that
+  merges `main` one way (from here to there, never back). Business code and client brands never
+  come into this repository.
+
+Anything that should differ per build goes through the brand system (`brands/`, see
+[`brands/README.md`](brands/README.md)), never an `if` on the build or a hard-coded name.
+
 ## Non-negotiable rules
 
 - **Local-only.** No backend, no network requests for user data, no analytics, no accounts. Sole
@@ -41,7 +53,8 @@ npm run typecheck      # tsc -b
 npm test               # Vitest unit tests (jsdom)
 npm test -- src/domain # a subset
 npm run e2e            # Playwright (builds and serves on :4173)
-npm run import:pk      # re-import the SteroidPlotter PK reference sheet
+npm run import:pk      # re-import the SteroidPlotter PK reference sheet (brands/rowspam/)
+BRAND=<id> npm run dev # any command, for another brand (brands/README.md)
 ```
 
 ## Stack
@@ -68,7 +81,8 @@ src/
   review/      coach review files (request/response, optional share password) and builders
   demo/        made-up sample data for trying the app (keep it passing the schemas)
   bulk/        bulk YAML/JSON format for foods, meals, exercises, items, workouts (keep docs/bulk-format.md in step)
-e2e/           Playwright tests
+e2e/           Playwright tests (brand-aware through e2e/brand.ts)
+brands/        one folder per build: brand.json, icons, optional level-estimate reference list
 ```
 
 Import from `src` with the `@/` alias.
@@ -97,6 +111,11 @@ Import from `src` with the `@/` alias.
 - **Base path.** The app is built for `/` (it's served from the root of https://rsplanner.xyz);
   `BASE_PATH=/some-path/` builds it for a sub-path. Link with the router or `import.meta.env.BASE_URL`, never a hard-coded
   `/...` URL.
+- **Brand.** Never write the app's name, file-name prefix, outside links or brand colours in
+  code. Read them from `BRAND` (`@/lib/brand`; `brandFileName()` for downloads) so white-label
+  builds pick up the client's. Browser storage names and file format tags come from
+  `brandStorageName()` (the brand's `storageId`), so a client's build shows nothing of this app's
+  name; the `rowspam` brand's values must never change (`src/lib/brands.test.ts` guards them).
 - **Tour.** The welcome tour (`src/features/tour/tourSteps.ts`) outlines elements marked with
   `data-tour`. When adding or renaming a main section, update its step.
 - **Phones first.** Check new screens at 390 px wide (`e2e/phone.spec.ts` guards sideways
